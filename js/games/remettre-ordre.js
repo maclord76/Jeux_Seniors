@@ -16,7 +16,7 @@
   JS.Jeux.register({
     id:'remettre-ordre',nom:'Remettre dans l’ordre',categorie:'logique',icone:'📋',
     description:'Replacez les étapes d’une activité quotidienne dans le bon ordre.',
-    consigne:'Touchez les étapes dans l’ordre où elles se déroulent. Elles apparaissent dans une liste numérotée. Vous pouvez annuler le dernier choix ou recommencer avant de valider. Après validation, découvrez l’ordre attendu. Trois activités par partie, sans limite de temps.',
+    consigne:'Touchez les étapes dans l’ordre où elles se déroulent. Elles apparaissent dans une liste numérotée. Vous pouvez annuler le dernier choix ou recommencer avant de valider. Après validation, découvrez l’ordre attendu. Trois activités par partie.',
     niveauxMax:4,descriptionNiveau:n=>(n+2)+' étapes par activité',logique:{generer,SCENARIOS},
     start(ctx){
       const tours=generer(ctx.niveau);let numero=0,points=0,termine=false;

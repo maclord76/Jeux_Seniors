@@ -6,16 +6,9 @@
 (function () {
   'use strict';
 
-  // [nombre de mots, longueur maximale d'un mot, taille maximale de la grille (cases définition comprises),
-  //  lettres données, description]
-  const NIVEAUX = [
-    [4, 6, 8, 'initiale', '4 mots courts, la première lettre de chaque mot est donnée'],
-    [5, 7, 9, 'initiale', '5 mots, la première lettre de chaque mot est donnée'],
-    [6, 8, 10, 'une', '6 mots, une lettre est donnée dans chaque mot'],
-    [7, 8, 10, 'aucune', '7 mots, sans lettre donnée'],
-    [8, 9, 11, 'aucune', '8 mots, sans lettre donnée'],
-    [9, 9, 12, 'aucune', '9 mots, grande grille, sans lettre donnée']
-  ];
+  // Les cases de définition entrent dans la taille maximale de la grille.
+  const NIVEAUX = JS.MotsCroises.niveaux.map(([nombre, longueurMax, tailleMax, ...options]) =>
+    [nombre, longueurMax, tailleMax + 2, ...options]);
 
   JS.Jeux.register({
     id: 'mots-fleches',

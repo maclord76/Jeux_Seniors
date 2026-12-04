@@ -93,7 +93,7 @@
     categorie: 'visuelle',
     icone: '🖼️',
     description: 'Observez une scène, puis retrouvez les objets qui ont changé.',
-    consigne: 'Observez bien la scène, sans vous presser. Appuyez sur « J’ai bien regardé » quand vous êtes prêt : la jauge du bouton montre le temps qu’il reste avant que la scène change d’elle-même. Sélectionnez ensuite les objets qui ont changé, puis validez. Vous pouvez retirer un choix avant de valider. Trois scènes par partie.',
+    consigne: 'Observez bien la scène. Appuyez sur « J’ai bien regardé » quand vous êtes prêt : la jauge du bouton montre le temps qu’il reste avant que la scène change d’elle-même. Sélectionnez ensuite les objets qui ont changé, puis validez. Vous pouvez retirer un choix avant de valider. Trois scènes par partie.',
     niveauxMax: 4,
     descriptionNiveau: n => n + (n === 1 ? ' objet change' : ' objets changent') + ' dans la scène',
     start(ctx) {
@@ -168,7 +168,7 @@
             const noms = tour.changements.map(i => tour.scene.objets[i].nom.toLowerCase()).join(', ');
             instruction.textContent = (justes === ctx.niveau ? 'Bravo, vous avez tout retrouvé ! ' :
               'Les objets modifiés étaient : ') + noms + '.';
-            ctx.message(justes === ctx.niveau ? 'Bravo, vous avez tout retrouvé !' : 'Voici les changements. Prenez le temps de les observer.',
+            ctx.message(justes === ctx.niveau ? 'Bravo, vous avez tout retrouvé !' : 'Observez les changements.',
               justes === ctx.niveau ? 'succes' : 'info');
             const continuer = () => {
               if (tour.phase !== 'resultat' || !ctx.actif()) return;
@@ -205,14 +205,14 @@
             }
           }, objet.nom)));
           actions.replaceChildren(valider);
-          ctx.message('La scène a changé. Retrouvez les objets modifiés, sans vous presser.', 'info');
+          ctx.message('La scène a changé. Retrouvez les objets modifiés.', 'info');
           choix.querySelector('button').focus();
         };
         // Passage automatique après un temps généreux ; la jauge du bouton montre le temps restant.
         const duree = 6000 + 2000 * tour.scene.objets.length;
         const pret = JS.UI.boutonJauge('👍 J’ai bien regardé', duree, passerALaQuestion);
         actions.replaceChildren(pret);
-        ctx.message('Observez bien la scène. Prenez votre temps.', 'info');
+        ctx.message('Observez bien la scène.', 'info');
         pret.focus();
         ctx.plusTard(passerALaQuestion, duree);
       }

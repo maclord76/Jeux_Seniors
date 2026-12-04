@@ -182,9 +182,9 @@ button.mon-espece:focus-visible { outline: 3px solid var(--primaire); outline-of
     categorie: 'logique',
     icone: '💶',
     description: 'Calculez la monnaie à rendre et composez-la avec des pièces et des billets.',
-    consigne: 'Lisez la situation : un article coûte un certain prix et le client paie avec un billet ou une pièce. Combien faut-il lui rendre ? Touchez les pièces et les billets de la caisse pour composer la monnaie : la somme s\'affiche en gros. Le bouton « Retirer la dernière » enlève la dernière pièce posée. Quand le compte est bon, touchez « Valider ». Toute façon de faire le bon montant est acceptée. Le bouton « Indice » vous aide à calculer.',
+    consigne: 'Lisez la situation : un article coûte un certain prix et le client paie avec un billet ou une pièce. Combien faut-il lui rendre ? Touchez les pièces et les billets de la caisse pour composer la monnaie : la somme s\'affiche en gros. Le bouton « Retirer la dernière » enlève la dernière pièce posée. Quand le compte est bon, touchez « Valider ». Toute façon de faire le bon montant est acceptée. Le bouton « Indice » vous aide à calculer. Six situations par partie.',
     niveauxMax: NIVEAUX.length,
-    descriptionNiveau: n => DESCRIPTIONS[n - 1] + ', ' + NB_QUESTIONS + ' situations',
+    descriptionNiveau: n => DESCRIPTIONS[n - 1],
     logique: { formatEuros, genererQuestion, genererPartie, decomposer, NIVEAUX, ESPECES, NB_QUESTIONS },
 
     start(ctx) {

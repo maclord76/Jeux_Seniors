@@ -1,4 +1,4 @@
-/* Le son mystère : écouter un son familier et retrouver ce qui l'a produit. Trois manches, sans chronomètre. */
+/* Le son mystère : écouter un son familier et retrouver ce qui l'a produit. Trois manches. */
 (function () {
   'use strict';
   const { el } = JS.UI;
@@ -149,9 +149,9 @@
     categorie: 'auditive',
     icone: '👂',
     description: 'Écoutez un son familier et retrouvez ce qui l\'a produit.',
-    consigne: 'Vous allez entendre trois sons de la vie de tous les jours, l\'un après l\'autre. Appuyez sur « Écouter le son », puis choisissez votre réponse parmi les propositions. Prenez votre temps : rien n\'est chronométré. Vous pouvez réécouter le son, mais chaque réécoute avant de répondre retire quelques points. Après une bonne réponse, le jeu passe seul au son suivant ; sinon, il vous indique de quel son il s\'agissait. Pensez à régler le volume de votre appareil à votre convenance.',
+    consigne: 'Vous allez entendre trois sons de la vie de tous les jours, l\'un après l\'autre. Appuyez sur « Écouter le son », puis choisissez votre réponse parmi les propositions. Vous pouvez réécouter le son, mais chaque réécoute avant de répondre retire quelques points. Après une bonne réponse, le jeu passe seul au son suivant ; sinon, il vous indique de quel son il s\'agissait. Pensez à régler le volume de votre appareil à votre convenance.',
     niveauxMax: NIVEAUX.length,
-    descriptionNiveau: n => MANCHES + ' sons à reconnaître, ' + NIVEAUX[n - 1].texte,
+    descriptionNiveau: n => NIVEAUX[n - 1].texte,
     logique: { tirer, choixPour, bravo, correction, pointsPour, NIVEAUX, MANCHES },
 
     start(ctx) {

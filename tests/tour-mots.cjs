@@ -38,8 +38,8 @@ const dictionary = new Set(Object.values(context.JS.Donnees.mots).flatMap(t => t
 
 /**
  * Une partie complète. Sans `recorded`, chaque mot est obtenu par « Trouver un mot »
- * (cases surlignées sans ordre, mot compté pour moitié) ; avec `recorded`, la même grille
- * (même graine) est rejouée sans aide en touchant les parcours enregistrés.
+ * après l’indice de départ. Avec `recorded`, la même grille est rejouée en demandant
+ * seulement l’indice de départ pour le premier mot.
  */
 function partie(level, recorded) {
   const root = new Element('div');
@@ -48,7 +48,7 @@ function partie(level, recorded) {
     message(text) { message = text; }, audio: { succes() {} },
     terminer(value) { result = value; calls++; } });
   const zone = root.children[0], cells = zone.children[1].children;
-  const [validate, clear, hint] = zone.children[3].children;
+  const [validate, clear, startHint, hint] = zone.children[3].children;
   const length = level + 2, height = 5;
   const width = Math.ceil(length * length / height) + 2;
   const adjacent = (a, b) => Math.abs(a % width - b % width) + Math.abs(Math.floor(a / width) - Math.floor(b / width)) === 1;
@@ -67,18 +67,33 @@ function partie(level, recorded) {
   }
   assert.equal(cells.length, width * height);
   assert.equal(letters().filter(l => l !== 'Case vide').length, length * length);
-  assert.equal(zone.children[3].children.length, 3, 'No renewal button');
+  assert.equal(zone.children[3].children.length, 4, 'No renewal button');
   const initialLetters = letters();
   const seen = new Set(), paths = [];
   for (let found = 0; found < length; found++) {
     assert.equal(calls, 0, 'No premature completion');
     assert.equal(highlighted().length, 0, 'No highlighted cell before asking for help');
+    assert.ok(cells.every(c => !c.attrs['aria-label'].includes('première lettre conseillée')));
     const board = letters();
     let candidates;
     if (recorded) {
       candidates = [recorded[found]];
+      if (found === 0) {
+        const progress = zone.children[0].textContent;
+        startHint.click();
+        startHint.click();
+        const starts = cells.filter(c => c.attrs['aria-label'].includes('première lettre conseillée'));
+        assert.equal(starts.length, 1, 'The starting hint shows exactly one starting cell');
+        assert.equal(starts[0].disabled, false);
+        assert.equal(path().length, 0, 'The starting cell is highlighted without selecting it');
+        assert.equal(highlighted().length, 0, 'The starting hint does not reveal the whole word');
+        assert.deepEqual(letters(), board);
+        assert.equal(zone.children[0].textContent, progress);
+        assert.match(message, level <= 3 ? /ne coûte aucun point/ : /compte pour moitié/);
+      }
     } else {
       const progress = zone.children[0].textContent;
+      startHint.click();
       hint.click();
       assert.deepEqual(letters(), board, 'Hint must NEVER change the board');
       assert.equal(zone.children[0].textContent, progress);
@@ -152,21 +167,62 @@ function partie(level, recorded) {
   }
   assert.equal(calls, 1);
   if (recorded) {
-    assert.equal(result.reussite, 1); assert.equal(result.score, length * 100);
-    assert.match(result.details, /sans aide/);
+    const points = level <= 3 ? length : length - 0.5;
+    assert.equal(result.reussite, points / length);
+    assert.equal(result.score, points * 100);
+    if (level <= 3) assert.doesNotMatch(result.details, /pour moitié/);
+    else assert.match(result.details, /dont 1 compté pour moitié/);
   } else {
-    // Every word found with the hint counts for half.
+    // Both hints applied to a word count as a single deduction.
     assert.equal(result.reussite, 0.5); assert.equal(result.score, length * 50);
-    assert.ok(result.details.includes('dont ' + length + ' avec l’aide'));
+    assert.ok(result.details.includes('dont ' + length + ' comptés pour moitié'));
   }
   const final = letters();
   assert.ok(final.every(l => l === "Case vide"), "Entire board emptied");
-  hint.attrs.onclick(); clear.attrs.onclick();
+  hint.attrs.onclick(); startHint.attrs.onclick(); clear.attrs.onclick();
   assert.deepEqual(letters(), final); assert.equal(calls, 1);
   cleanup(); cells[0].attrs.onclick(); assert.deepEqual(letters(), final);
   return { paths, initialLetters };
 }
 
+function jouerPremierMot(graine, parcours, mot, autreParcours) {
+  seed = graine;
+  const partieAidee = partie(1, null);
+  seed = graine;
+  const root = new Element('div');
+  let message = '';
+  game.start({ root, niveau: 1, actif: () => true,
+    message(text) { message = text; }, audio: { succes() {} }, terminer() {} });
+  const zone = root.children[0], cells = zone.children[1].children;
+  const [validate] = zone.children[3].children;
+  const letters = () => cells.map(c => c.attrs['aria-label'].split(',')[0]);
+  const board = letters();
+  const progress = zone.children[0].textContent;
+  parcours.forEach(i => cells[i].click());
+  assert.equal(zone.children[2].textContent, mot);
+  validate.click();
+  assert.deepEqual(letters(), board, 'The first validation leaves the tower intact');
+  assert.equal(zone.children[0].textContent, progress);
+  if (autreParcours) {
+    assert.match(message, /Un autre parcours pour ce mot est maintenant numéroté/);
+    assert.equal(zone.children[2].textContent, mot);
+    autreParcours.forEach((i, order) => assert.match(cells[i].attrs['aria-label'], new RegExp('lettre numéro ' + (order + 1))));
+  } else {
+    assert.match(message, /Ce mot pourra venir plus tard/);
+    assert.equal(validate.disabled, true);
+    const premier = partieAidee.paths[0];
+    assert.deepEqual(cells.filter(c => c.attrs['aria-label'].includes('première lettre conseillée')), [cells[premier[0]]]);
+    premier.forEach(i => cells[i].click());
+  }
+  validate.click();
+  assert.match(zone.children[0].textContent, /1 \/ 3 mots/);
+  assert.equal(letters().filter(l => l !== 'Case vide').length, 6);
+}
+
+jouerPremierMot(10004, [17, 18, 14], 'LYS', [19, 18, 14]);
+jouerPremierMot(10013, [11, 15, 14], 'AIL', null);
+
+seed = 123456789;
 for (let level = 1; level <= 6; level++) {
   for (let trial = 0; trial < 50; trial++) {
     const start = seed;
@@ -176,4 +232,4 @@ for (let level = 1; level <= 6; level++) {
     assert.deepEqual(replay.initialLetters, aided.initialLetters, 'Same seed, same tower');
   }
 }
-console.log('OK: 300 grilles sur six niveaux, jouées avec l’aide puis rejouées sans aide : aucun mot cible en ligne au départ, parcours tournants, une seule grille, toutes les lettres consommées, aide sans mutation et sans ordre révélé, mot aidé compté pour moitié, gravité exacte, mots distincts, longueurs exactes et fin automatique unique.');
+console.log('OK: 300 grilles sur six niveaux. Indice de départ gratuit aux niveaux 1 à 3, mot indiqué compté pour moitié dès le niveau 4 et déduction unique par mot.');

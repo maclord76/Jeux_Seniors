@@ -49,10 +49,11 @@
     return { bien, mal };
   }
 
-  function texteRetour({ bien, mal }) {
-    if (!bien && !mal) return 'Aucune de ces couleurs n\'est dans le code';
-    return (bien ? pluriel(bien, 'bien placé', 'bien placés') : 'aucun bien placé') + ', ' +
-      (mal ? pluriel(mal, 'mal placé', 'mal placés') : 'aucun mal placé');
+  function texteRetour({ bien, mal }, nbCases) {
+    const presentes = bien + mal;
+    const decompte = pluriel(presentes, 'couleur') + ' sur ' + nbCases + ' dans le code';
+    if (!presentes) return decompte;
+    return decompte + (bien ? ', dont ' + pluriel(bien, 'bien placée', 'bien placées') : ', aucune bien placée');
   }
 
   /** Réussite d'un code : 1 jusqu'au nombre d'essais visé, puis baisse douce ; 0,2 si le code n'est pas trouvé. */
@@ -78,8 +79,7 @@ button.mm-pion { cursor: pointer; touch-action: manipulation; }
 .mm-historique li.mm-gagne { border-color: var(--succes); background: var(--succes-clair); }
 .mm-numero { font-weight: 700; min-width: 5.5rem; }
 .mm-pions { display: flex; gap: 0.35rem; }
-.mm-retour { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-weight: 600; }
-.mm-fiches { font-size: 1.3rem; letter-spacing: 0.1rem; white-space: nowrap; }
+.mm-retour { font-weight: 600; }
 .mm-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.7rem; padding: 0.8rem; border: 3px solid var(--primaire); border-radius: var(--rayon); background: var(--primaire-clair); }
 .mm-palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; width: 100%; max-width: 44rem; }
 .mm-palette .btn { flex-direction: column; gap: 0.25rem; min-width: 5.6rem; padding: 0.4rem 0.6rem; }
@@ -96,7 +96,7 @@ button.mm-pion { cursor: pointer; touch-action: manipulation; }
     categorie: 'logique',
     icone: '🎯',
     description: 'Retrouvez le code secret de couleurs grâce aux indices.',
-    consigne: 'L\'ordinateur a caché un code de couleurs. Chaque couleur a aussi son symbole. Touchez une case de la ligne en cours, puis une couleur de la palette, jusqu\'à remplir la ligne, et touchez « Valider ». L\'ordinateur vous dit alors combien de couleurs sont « bien placées » (bonne couleur à la bonne place) et combien sont « mal placées » (couleur présente dans le code, mais ailleurs). Servez-vous de ces indices pour trouver le code. Le bouton « Indice » dévoile une case. Rien ne presse, les essais sont nombreux.',
+    consigne: 'L\'ordinateur a caché un code de couleurs. Chaque couleur a aussi son symbole. Touchez une case de la ligne en cours, puis une couleur de la palette, jusqu\'à remplir la ligne, et touchez « Valider ». Le jeu indique combien de couleurs de votre essai sont dans le code, et combien d’entre elles sont à la bonne place. Le bouton « Indice » dévoile une case.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
       const [cases, couleurs, doublons, essais, , codes] = NIVEAUX[n - 1];
@@ -110,6 +110,7 @@ button.mm-pion { cursor: pointer; touch-action: manipulation; }
       injecterStyle();
       const [nbCases, nbCouleurs, doublons, essaisMax, cible, nbCodes] = NIVEAUX[ctx.niveau - 1];
       const couleurs = COULEURS.slice(0, nbCouleurs);
+      const toutesCouleursObligatoires = !doublons && nbCases === nbCouleurs;
 
       let numeroCode = 0;
       let code = [];
@@ -122,9 +123,12 @@ button.mm-pion { cursor: pointer; touch-action: manipulation; }
 
       const enonce = el('p', { class: 'enonce', 'aria-live': 'polite' });
       const info = el('p', { class: 'mm-info texte-doux' },
-        'Le code a ' + nbCases + ' cases, avec ' + nbCouleurs + ' couleurs possibles, ' +
-        (doublons ? 'et une même couleur peut apparaître plusieurs fois.' : 'et chaque couleur n\'apparaît qu\'une fois au plus.'));
+        toutesCouleursObligatoires
+          ? 'Le code utilise chacune des ' + nbCouleurs + ' couleurs une fois.'
+          : 'Le code a ' + nbCases + ' cases, avec ' + nbCouleurs + ' couleurs possibles, ' +
+            (doublons ? 'et une même couleur peut apparaître plusieurs fois.' : 'et chaque couleur n\'apparaît qu\'une fois au plus.'));
       const historique = el('ol', { class: 'mm-historique', 'aria-label': 'Essais précédents' });
+      const annonceEssai = el('p', { class: 'visuellement-cache', role: 'status' });
       const zoneIndices = el('p', { class: 'mm-info', 'aria-live': 'polite' });
       const ligneEnCours = el('div', { class: 'mm-ligne', role: 'group', 'aria-label': 'Ligne en cours' });
       const palette = el('div', { class: 'mm-palette', role: 'group', 'aria-label': 'Palette de couleurs' },
@@ -147,7 +151,7 @@ button.mm-pion { cursor: pointer; touch-action: manipulation; }
       const zoneCode = el('div', { class: 'mm-code', 'aria-live': 'polite' });
       const boutonSuite = el('button', { class: 'btn btn-primaire btn-grand', type: 'button', hidden: true, onclick: codeSuivant }, 'Code suivant ▶');
 
-      ctx.root.append(enonce, info, historique, zoneIndices, ligneEnCours, palette, zoneJeu, zoneCode,
+      ctx.root.append(enonce, info, historique, annonceEssai, zoneIndices, ligneEnCours, palette, zoneJeu, zoneCode,
         el('div', { class: 'ligne-boutons centre' }, boutonSuite));
 
       /** Un pion de couleur (avec son symbole) ; indice null = case vide. */
@@ -171,6 +175,7 @@ button.mm-pion { cursor: pointer; touch-action: manipulation; }
         indicesDevoiles = [];
         fini = false;
         historique.replaceChildren();
+        annonceEssai.textContent = '';
         zoneIndices.textContent = '';
         zoneCode.replaceChildren();
         boutonSuite.hidden = true;
@@ -277,12 +282,11 @@ button.mm-pion { cursor: pointer; touch-action: manipulation; }
         const retour = evaluer(code, ligne);
         essais.push({ essai: ligne.slice(), retour });
         const gagne = retour.bien === nbCases;
+        const resultat = gagne ? 'Code trouvé !' : texteRetour(retour, nbCases);
         historique.append(el('li', { class: gagne ? 'mm-gagne' : null },
           el('span', { class: 'mm-numero' }, 'Essai ' + essais.length),
           el('span', { class: 'mm-pions', role: 'img', 'aria-label': ligne.map(nomCouleur).join(', ') }, ligne.map(v => pion(v, 'span', { class: 'mm-pion mm-petit' }))),
-          el('span', { class: 'mm-retour' },
-            el('span', { class: 'mm-fiches', 'aria-hidden': 'true' }, '●'.repeat(retour.bien) + '○'.repeat(retour.mal)),
-            el('span', null, gagne ? 'Code trouvé !' : texteRetour(retour)))
+          el('span', { class: 'mm-retour' }, resultat)
         ));
         if (gagne) {
           ctx.audio.succes();
@@ -296,7 +300,8 @@ button.mm-pion { cursor: pointer; touch-action: manipulation; }
           finirCode(false);
           return;
         }
-        ctx.message(texteRetour(retour) + '.', 'info');
+        annonceEssai.textContent = 'Essai ' + essais.length + ' : ' + resultat + '.';
+        ctx.message('');
         viderLigne();
         afficher();
       }

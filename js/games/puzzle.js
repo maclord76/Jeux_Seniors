@@ -90,11 +90,11 @@
     categorie: 'visuelle',
     icone: '🧩',
     description: 'Remettez les pièces de l\'image à leur place.',
-    consigne: 'L\'image a été découpée en pièces mélangées. Touchez une pièce, puis une autre : elles échangent leur place. Recommencez jusqu\'à retrouver l\'image du modèle. Pour annuler un choix, touchez de nouveau la même pièce. Prenez tout votre temps.',
+    consigne: 'L\'image a été découpée en pièces mélangées. Touchez une pièce, puis une autre : elles échangent leur place. Recommencez jusqu\'à retrouver l\'image du modèle. Pour annuler un choix, touchez de nouveau la même pièce. Deux puzzles par partie.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
-      const [cote, nb, modele, marques] = NIVEAUX[n - 1];
-      return JS.UI.pluriel(nb, 'puzzle') + ' de ' + (cote * cote) + ' pièces' +
+      const [cote, , modele, marques] = NIVEAUX[n - 1];
+      return (cote * cote) + ' pièces par puzzle' +
         (modele ? ', modèle toujours visible' : ', modèle à afficher sur demande') +
         (marques ? ', pièces bien placées signalées' : '');
     },

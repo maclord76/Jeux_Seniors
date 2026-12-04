@@ -5,17 +5,17 @@
 
   const NB_MANCHES = 5;
 
-  // tailles : rangée unique possible (tirée au hasard) ; rangees : nombre de rangées pour le Nim de Marienbad.
-  // max : retrait maximal par coup (null = autant qu'on veut dans une rangée) ; strategie : probabilité d'un coup réfléchi.
+  // tailles : départs possibles pour une rangée unique. rangees : tailles maximales des rangées de Marienbad.
+  // max : retrait maximal par coup (null = autant qu'on veut dans la rangée choisie).
   const NIVEAUX = [
-    { tailles: [12], max: 3, strategie: 0.1 },
-    { tailles: [14, 15], max: 3, strategie: 0.35 },
-    { tailles: [15, 16, 18], max: 3, strategie: 0.6 },
-    { tailles: [18, 19, 20], max: 3, strategie: 0.85 },
-    { tailles: [19, 20, 22, 23], max: 3, strategie: 1 },
-    { rangees: 3, max: null, strategie: 0.5 },
-    { rangees: 4, max: null, strategie: 0.8 },
-    { rangees: 4, max: null, strategie: 0.95 }
+    { tailles: [6, 7], max: 3, strategie: 0.15, conseilGratuit: true },
+    { tailles: [8, 10], max: 3, strategie: 0.25, conseilGratuit: true },
+    { tailles: [10, 11, 12], max: 3, strategie: 0.35 },
+    { tailles: [12, 14, 15], max: 3, strategie: 0.45 },
+    { tailles: [14, 15, 16], max: 3, strategie: 0.55 },
+    { rangees: [2, 3, 5], minimum: 5, max: null, strategie: 0.25 },
+    { rangees: [2, 3, 4, 5], minimum: 7, max: null, strategie: 0.4 },
+    { rangees: [2, 4, 5, 6], minimum: 9, max: null, strategie: 0.55 }
   ];
 
   /* ---------- Logique pure ---------- */
@@ -49,19 +49,21 @@
     return rangees.reduce((a, b) => a ^ b, 0) === 0;
   }
 
-  function coupsGagnants(rangees, max) {
-    return coupsPossibles(rangees, max).filter(c => estPerdante(appliquer(rangees, c), max));
+  function coupsGagnants(rangees, max, coups = coupsPossibles(rangees, max)) {
+    return coups.filter(c => estPerdante(appliquer(rangees, c), max));
   }
 
-  /** Coup de l'ordinateur : réfléchi avec la probabilité strategie, sinon au hasard (sans prendre la dernière s'il peut l'éviter). */
-  function coupOrdinateur(rangees, max, strategie, hasard) {
-    const tirage = hasard || Math.random;
-    const gagnants = coupsGagnants(rangees, max);
-    if (gagnants.length && tirage() < strategie) return gagnants[Math.floor(tirage() * gagnants.length)];
+  /** Hors tirage stratégique, l'ordinateur laisse une chance au joueur dès qu'un autre coup est possible. */
+  function coupOrdinateur(rangees, max, strategie, hasard = Math.random) {
     const coups = coupsPossibles(rangees, max);
-    const prudents = coups.filter(c => total(appliquer(rangees, c)) > 0);
-    const liste = prudents.length ? prudents : coups;
-    return liste[Math.floor(tirage() * liste.length)];
+    const gagnants = coupsGagnants(rangees, max, coups);
+    if (gagnants.length && hasard() < strategie) return gagnants[Math.floor(hasard() * gagnants.length)];
+
+    const restant = total(rangees);
+    const autres = coups.filter(c => c.nombre < restant && !gagnants.includes(c));
+    if (autres.length) return autres[Math.floor(hasard() * autres.length)];
+    const choix = gagnants.length ? gagnants : coups;
+    return choix[Math.floor(hasard() * choix.length)];
   }
 
   /** Position de départ, toujours gagnable par le joueur (qui commence) s'il joue parfaitement. */
@@ -69,11 +71,8 @@
     const config = NIVEAUX[niveau - 1];
     if (!config.rangees) return [choisir(config.tailles)];
     for (;;) {
-      const r = [];
-      for (let i = 0; i < config.rangees; i++) r.push(entier(1, 2 * i + 2 + (config.rangees === 3 ? 1 : 0)));
-      r.sort((a, b) => a - b);
-      const somme = total(r);
-      if (somme >= (config.rangees === 3 ? 7 : 11) && !estPerdante(r, null)) return r;
+      const r = config.rangees.map(limite => entier(1, limite)).sort((a, b) => a - b);
+      if (total(r) >= config.minimum && !estPerdante(r, null)) return r;
     }
   }
 
@@ -114,9 +113,10 @@ button.nim-rangee:hover:not([disabled]) { border-color: var(--primaire); }
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
       const c = NIVEAUX[n - 1];
-      const force = c.strategie < 0.3 ? 'ordinateur débutant' : c.strategie < 0.7 ? 'ordinateur attentif' : c.strategie < 0.9 ? 'ordinateur rusé' : 'ordinateur expert';
-      if (c.rangees) return c.rangees + ' rangées, on retire autant d\'allumettes qu\'on veut dans une seule rangée, ' + force + ' ; la dernière allumette perd';
-      return 'une rangée de ' + c.tailles.join(' ou ') + ' allumettes, on retire 1 à 3 allumettes, ' + force + ' ; la dernière allumette perd';
+      const force = c.strategie < 0.3 ? 'ordinateur débutant' : c.strategie < 0.5 ? 'ordinateur attentif' : 'ordinateur rusé';
+      if (c.rangees) return c.rangees.length + ' rangées, on retire autant d\'allumettes qu\'on veut dans une seule rangée, ' + force + '.';
+      const aide = c.conseilGratuit ? ' Conseil sans pénalité.' : '';
+      return 'une rangée de ' + c.tailles.join(' ou ') + ' allumettes, on retire 1 à 3 allumettes, ' + force + '.' + aide;
     },
     logique: { estPerdante, coupsPossibles, coupsGagnants, coupOrdinateur, positionDepart, appliquer, NIVEAUX, NB_MANCHES },
 
@@ -268,7 +268,7 @@ button.nim-rangee:hover:not([disabled]) { border-color: var(--primaire); }
         manche++;
         if (victoire) {
           gagnees++;
-          points += conseilUtilise ? 0.75 : 1;
+          points += conseilUtilise && !config.conseilGratuit ? 0.75 : 1;
           ctx.audio.succes();
         } else {
           ctx.audio.erreur();
@@ -292,7 +292,7 @@ button.nim-rangee:hover:not([disabled]) { border-color: var(--primaire); }
         ctx.audio.clic();
         astuce.textContent = multi
           ? 'Astuce : laisser deux rangées identiques est souvent un bon coup, car vous pouvez ensuite imiter l\'ordinateur dans l\'autre rangée. Et à la fin, essayez de lui laisser un nombre impair de rangées d\'une seule allumette.'
-          : 'Astuce : celui qui doit jouer quand il ne reste qu\'une allumette a perdu. Essayez donc de laisser à l\'ordinateur 1, 5, 9, 13, 17 ou 21 allumettes : quoi qu\'il retire, vous pourrez y revenir au tour suivant.';
+          : 'Essayez de laisser 5 allumettes à l\'ordinateur. Après son tour, retirez ce qu\'il faut pour ne lui en laisser qu\'une. Avec une rangée plus longue, visez d\'abord 9 ou 13 allumettes.';
         boutonAstuce.hidden = true;
       }
 

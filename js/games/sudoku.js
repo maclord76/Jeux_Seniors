@@ -163,7 +163,7 @@
     categorie: 'logique',
     icone: '🔢',
     description: 'Placez les chiffres pour que chacun apparaisse une seule fois par ligne, colonne et bloc.',
-    consigne: 'Touchez une case vide, puis touchez un chiffre en bas pour l\'y placer. Chaque chiffre doit apparaître une seule fois dans chaque ligne, chaque colonne et chaque bloc entouré d\'un trait épais. Les chiffres en gras sont donnés au départ. Le bouton « Vérifier » repère les cases à revoir, le bouton « Indice » remplit une case pour vous. Prenez tout votre temps.',
+    consigne: 'Touchez une case vide, puis touchez un chiffre en bas pour l\'y placer. Chaque chiffre doit apparaître une seule fois dans chaque ligne, chaque colonne et chaque bloc entouré d\'un trait épais. Les chiffres en gras sont donnés au départ. Le bouton « Vérifier » repère les cases à revoir, le bouton « Indice » remplit une case pour vous.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
       const [taille, hb, lb, vides] = NIVEAUX[n - 1];

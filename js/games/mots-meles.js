@@ -7,17 +7,25 @@
   const DROITE = [0, 1], BAS = [1, 0], DIAG_BAS = [1, 1], DIAG_HAUT = [-1, 1];
   const GAUCHE = [0, -1], HAUT = [-1, 0], DIAG_BAS_G = [1, -1], DIAG_HAUT_G = [-1, -1];
 
-  // [taille de la grille, nombre de mots, directions autorisées, description]
-  const NIVEAUX = [
-    [8, 5, [DROITE, BAS], 'mots horizontaux et verticaux'],
-    [9, 6, [DROITE, BAS], 'mots horizontaux et verticaux'],
-    [10, 7, [DROITE, BAS, DIAG_BAS], 'premières diagonales'],
-    [10, 8, [DROITE, BAS, DIAG_BAS, DIAG_HAUT], 'diagonales'],
-    [11, 9, [DROITE, BAS, DIAG_BAS, DIAG_HAUT, GAUCHE], 'certains mots écrits de droite à gauche'],
-    [12, 10, [DROITE, BAS, DIAG_BAS, DIAG_HAUT, GAUCHE, HAUT], 'mots à l\'envers'],
-    [13, 11, [DROITE, BAS, DIAG_BAS, DIAG_HAUT, GAUCHE, HAUT, DIAG_BAS_G, DIAG_HAUT_G], 'toutes les directions'],
-    [14, 12, [DROITE, BAS, DIAG_BAS, DIAG_HAUT, GAUCHE, HAUT, DIAG_BAS_G, DIAG_HAUT_G], 'toutes les directions']
+  const TAILLE_INITIALE = 6;
+  const NOMBRE_MOTS_INITIAL = 3;
+  const NIVEAUX_PAR_PALIER = 2;
+
+  // [directions autorisées, description] pour chaque groupe de deux niveaux.
+  const PALIERS = [
+    [[DROITE, BAS], 'mots horizontaux et verticaux'],
+    [[DROITE, BAS, DIAG_BAS], 'premières diagonales'],
+    [[DROITE, BAS, DIAG_BAS, DIAG_HAUT], 'diagonales'],
+    [[DROITE, BAS, DIAG_BAS, DIAG_HAUT, GAUCHE], 'certains mots écrits de droite à gauche'],
+    [[DROITE, BAS, DIAG_BAS, DIAG_HAUT, GAUCHE, HAUT], 'mots à l\'envers'],
+    [[DROITE, BAS, DIAG_BAS, DIAG_HAUT, GAUCHE, HAUT, DIAG_BAS_G, DIAG_HAUT_G], 'toutes les directions']
   ];
+
+  function configurationNiveau(niveau) {
+    const index = niveau - 1;
+    const [directions, description] = PALIERS[Math.floor(index / NIVEAUX_PAR_PALIER)];
+    return { taille: TAILLE_INITIALE + index, nombre: NOMBRE_MOTS_INITIAL + index, directions, description };
+  }
 
   // Lettres de remplissage, pondérées comme en français pour un aspect naturel.
   const REMPLISSAGE = 'EEEEEEAAAAASSSSIIIIINNNNRRRRTTTTUUUOOOLLLDDCCMMPPGBVHFQJXYZ';
@@ -72,11 +80,11 @@
   }
 
   /**
-   * Génère une grille complète pour un niveau (1..8).
+   * Génère une grille complète pour un niveau (1..12).
    * Renvoie { taille, lettres: [[...]], theme, mots: [{ mot, grille, cases }] }.
    */
   function genererGrille(niveau, idTheme) {
-    const [taille, nombre, directions] = NIVEAUX[niveau - 1];
+    const { taille, nombre, directions } = configurationNiveau(niveau);
     const themes = Object.keys(JS.Donnees.mots);
     for (let tentative = 0; tentative < 60; tentative++) {
       const id = idTheme || JS.UI.choisir(themes);
@@ -126,10 +134,10 @@
     icone: '🔤',
     description: 'Retrouvez dans la grille les mots cachés d\'un thème.',
     consigne: 'Des mots sont cachés dans la grille. Pour en entourer un, touchez sa première lettre, puis sa dernière lettre. Pour annuler, touchez de nouveau la première lettre. Les mots trouvés sont barrés dans la liste. Si vous cherchez longtemps, le bouton « Indice » vous montre où commence un mot, puis où il finit. Un mot trouvé avec un indice compte moins dans la réussite.',
-    niveauxMax: NIVEAUX.length,
+    niveauxMax: PALIERS.length * NIVEAUX_PAR_PALIER,
     descriptionNiveau: n => {
-      const [taille, nombre, , texte] = NIVEAUX[n - 1];
-      return 'grille de ' + taille + ' × ' + taille + ', ' + nombre + ' mots à trouver, ' + texte;
+      const { taille, nombre, description } = configurationNiveau(n);
+      return 'grille de ' + taille + ' × ' + taille + ', ' + nombre + ' mots à trouver, ' + description;
     },
     // Exposé pour les tests.
     genererGrille,

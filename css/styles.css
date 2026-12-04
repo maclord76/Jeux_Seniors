@@ -488,7 +488,8 @@ input[type="text"], input[type="number"], select, .saisie {
 }
 .choix-niveaux .btn { flex-direction: column; gap: 0; min-height: 4.6rem; padding: 0.3rem; }
 .choix-niveaux .btn .etoiles { font-size: 0.8rem; }
-.choix-niveaux .btn[aria-pressed="true"] { background: var(--primaire); color: var(--sur-primaire); }
+.choix-niveaux .btn.niveau-verrouille { border-color: var(--bord); }
+.choix-niveaux .btn[aria-pressed="true"] { border-color: var(--primaire); background: var(--primaire); color: var(--sur-primaire); }
 .choix-niveaux .btn[aria-pressed="true"] .etoiles { color: var(--sur-primaire); }
 
 .barre-jeu {
@@ -680,6 +681,24 @@ input[type="text"], input[type="number"], select, .saisie {
 .tableau-jeux { width: 100%; border-collapse: collapse; }
 .tableau-jeux th, .tableau-jeux td { text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--bord-leger); }
 .tableau-jeux th { font-size: 0.9rem; }
+.tableau-jeux thead th { padding-block: 0; }
+.tableau-tri {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tableau-tri:hover { text-decoration: underline; }
+.tableau-jeux th[aria-sort] .tableau-tri { color: var(--primaire); }
 .defilement-horizontal { overflow-x: auto; }
 
 .grille-badges {

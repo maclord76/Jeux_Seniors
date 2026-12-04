@@ -1,4 +1,4 @@
-/* Mémoriser une liste, puis remplir son panier sans limite de temps. */
+/* Mémoriser une liste, puis remplir son panier. */
 (function () {
   'use strict';
   const { el, melanger } = JS.UI;
@@ -12,7 +12,7 @@
   JS.Jeux.register({
     id:'liste-courses', nom:'La liste de courses', categorie:'visuelle', icone:'🛒',
     description:'Retenez votre liste, puis retrouvez les produits dans les rayons.',
-    consigne:'Prenez tout le temps nécessaire pour mémoriser la liste. Appuyez sur « Aller au magasin », puis choisissez les produits à acheter. Touchez à nouveau un produit pour le retirer. Validez lorsque votre panier est prêt. Trois listes par partie, sans limite de temps.',
+    consigne:'Mémorisez la liste. Appuyez sur « Aller au magasin », puis choisissez les produits à acheter. Touchez à nouveau un produit pour le retirer. Validez lorsque votre panier est prêt. Trois listes par partie.',
     niveauxMax:NIVEAUX.length,
     descriptionNiveau:n => NIVEAUX[n-1][0]+' produits à retenir parmi '+NIVEAUX[n-1][1]+' propositions',
     logique:{generer,NIVEAUX},
@@ -29,10 +29,10 @@
         const tour=generer(ctx.niveau), panier=new Set();
         let valide=false;
         zone.replaceChildren(el('h2',null,'Liste '+manche+' sur 3'),
-          el('p',null,'Mémorisez ces '+tour.liste.length+' produits, à votre rythme.'),
+          el('p',null,'Mémorisez ces '+tour.liste.length+' produits.'),
           el('ul',{class:'courses-liste'},tour.liste.map(p=>el('li',null,p.join(' ')))),
           el('button',{class:'btn btn-primaire',onclick:magasin},'Aller au magasin'));
-        ctx.message('Prenez votre temps : la liste reste visible jusqu’à votre départ.','info');
+        ctx.message('La liste reste visible jusqu’à votre départ.','info');
         zone.querySelector('button').focus();
         function magasin() {
           if(valide) return;

@@ -94,7 +94,7 @@
         : memoire < 0.5 ? 'ordinateur un peu distrait'
           : memoire < 0.75 ? 'ordinateur attentif'
             : memoire < 1 ? 'ordinateur très attentif' : 'ordinateur qui retient tout';
-      return nb + ' familles de 6 cartes, ' + adversaire;
+      return nb + ' familles, ' + adversaire;
     },
 
     start(ctx) {

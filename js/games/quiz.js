@@ -200,7 +200,7 @@
     description: 'Chansons, cinéma, histoire, terroir… Des questions pour raviver les souvenirs.',
     consigne: 'Dix questions vous sont posées, sur des thèmes variés : chansons, cinéma, histoire, géographie, cuisine, vie d\'autrefois, nature et sport. Touchez la réponse de votre choix. Après chaque question, la bonne réponse s\'affiche avec une petite anecdote. En cas d\'hésitation, le bouton « Retirer deux réponses » vous aide. Si votre année de naissance est indiquée dans les Réglages, quelques questions portent sur les années de votre jeunesse.',
     niveauxMax: NIVEAUX.length,
-    descriptionNiveau: n => PAR_PARTIE + ' questions, ' + TEXTES_NIVEAUX[n - 1],
+    descriptionNiveau: n => TEXTES_NIVEAUX[n - 1],
 
     start(ctx) {
       injecterStyle();

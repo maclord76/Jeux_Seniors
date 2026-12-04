@@ -5,15 +5,15 @@
 
   const MOTS_PAR_PARTIE = 6;
 
-  // [longueur minimale, longueur maximale, première lettre déjà placée]
+  // [longueur minimale, longueur maximale, nombre de lettres données pour chacun des deux niveaux]
   const NIVEAUX = [
-    [4, 4, true],
-    [4, 5, false],
-    [5, 6, false],
-    [6, 7, false],
-    [7, 8, false],
-    [8, 9, false]
-  ];
+    [4, 5, 2, 1],
+    [6, 7, 2, 1],
+    [7, 8, 2, 1],
+    [8, 9, 1, 0],
+    [9, 10, 1, 0]
+  ].flatMap(([min, max, ...aides]) => aides.map(lettresDonnees => [min, max, lettresDonnees]));
+  const TEXTES_AIDES = ['', ', la première lettre est déjà placée', ', les deux premières lettres sont déjà placées'];
 
   function injecterStyle() {
     if (document.getElementById('style-anagramme')) return;
@@ -74,17 +74,16 @@
     categorie: 'mots',
     icone: '🔀',
     description: 'Remettez les lettres dans l\'ordre pour retrouver le mot caché.',
-    consigne: 'Les lettres d\'un mot ont été mélangées. Le thème du mot vous aide. Touchez les lettres dans le bon ordre pour reformer le mot. Vous pouvez effacer la dernière lettre ou tout recommencer. Le bouton « Indice » place la lettre suivante pour vous, et vous pouvez passer un mot trop difficile.',
+    consigne: 'Les lettres d\'un mot ont été mélangées. Le thème du mot vous aide. Touchez les lettres dans le bon ordre pour reformer le mot. Vous pouvez effacer la dernière lettre ou tout recommencer. Le bouton « Indice » place la lettre suivante pour vous, et vous pouvez passer un mot trop difficile. Six mots par partie.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
-      const [min, max, aide] = NIVEAUX[n - 1];
-      return MOTS_PAR_PARTIE + ' mots de ' + (min === max ? min : min + ' ou ' + max) + ' lettres'
-        + (aide ? ', la première lettre est déjà placée' : '');
+      const [min, max, lettresDonnees] = NIVEAUX[n - 1];
+      return 'mots de ' + min + ' ou ' + max + ' lettres' + TEXTES_AIDES[lettresDonnees];
     },
 
     start(ctx) {
       injecterStyle();
-      const [, , premiereDonnee] = NIVEAUX[ctx.niveau - 1];
+      const [, , lettresDonnees] = NIVEAUX[ctx.niveau - 1];
       const mots = choisirMots(ctx.niveau);
       const dictionnaire = new Set(tousLesMots().map(m => m.grille));
       let index = -1;
@@ -138,9 +137,9 @@
           fini: false
         };
         afficher();
-        if (premiereDonnee) {
-          const t = courant.pioche.find(x => x.lettre === courant.cible[0]);
-          poser(t, true);
+        for (const lettre of courant.cible.slice(0, lettresDonnees)) {
+          const tuile = courant.pioche.find(t => !t.utilisee && t.lettre === lettre);
+          poser(tuile, true);
         }
         ctx.message('Touchez les lettres dans le bon ordre.', 'info');
       }

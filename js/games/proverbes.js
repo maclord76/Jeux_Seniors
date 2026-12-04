@@ -117,12 +117,12 @@
     categorie: 'mots',
     icone: '💬',
     description: 'Retrouvez les mots qui manquent dans des proverbes et expressions bien connus.',
-    consigne: 'Des mots manquent dans chaque proverbe. Aux premiers niveaux, touchez la bonne réponse parmi deux, puis quatre propositions ; ensuite, écrivez le mot vous-même. Aux niveaux suivants, deux mots sont cachés : touchez-les dans l\'ordre du proverbe (touchez un mot placé pour le retirer), puis écrivez-les vous-même. Les accents et les petites fautes de frappe sont acceptés. Si un mot ne vous revient pas, touchez « Je ne sais pas » pour voir des propositions.',
+    consigne: 'Des mots manquent dans chaque proverbe. Aux premiers niveaux, touchez la bonne réponse parmi deux, puis quatre propositions ; ensuite, écrivez le mot vous-même. Aux niveaux suivants, deux mots sont cachés : touchez-les dans l\'ordre du proverbe (touchez un mot placé pour le retirer), puis écrivez-les vous-même. Les accents et les petites fautes de frappe sont acceptés. Si un mot ne vous revient pas, touchez « Je ne sais pas » pour voir des propositions. Huit proverbes par partie.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
       const { diff, mode, aide, choix, mots } = NIVEAUX[n - 1];
       const facilite = { 1: 'très connus', 2: 'connus', 3: 'moins courants' };
-      const texte = PAR_PARTIE + ' proverbes ' + diff.map(d => facilite[d]).join(' et ');
+      const texte = 'proverbes ' + diff.map(d => facilite[d]).join(' et ');
       const quoi = mots > 1 ? ', deux mots ' : ', un mot ';
       if (mode === 'choix') return texte + quoi + 'à retrouver parmi ' + choix + ' propositions';
       return texte + quoi + 'à écrire soi-même' + (aide === 'initiale' ? ' (première lettre donnée)' : aide === 'longueur' ? ' (nombre de lettres donné)' : '');

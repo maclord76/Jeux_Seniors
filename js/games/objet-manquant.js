@@ -26,6 +26,7 @@
     [7, 1, true, 6],
     [8, 1, true, 6],
     [8, 2, true, 7],
+    [9, 2, true, 8],
     [10, 2, true, 8]
   ];
   const MANCHES = 5;
@@ -60,7 +61,7 @@
     categorie: 'visuelle',
     icone: '🔍',
     description: 'Observez des objets, puis retrouvez celui qui a disparu.',
-    consigne: 'Des objets s\'affichent : observez-les bien, sans vous presser. Touchez « J\'ai bien regardé » quand vous êtes prêt. Les objets se cachent puis réapparaissent, mais l\'un d\'eux a disparu : touchez-le parmi les propositions. Aux derniers niveaux, deux objets disparaissent.',
+    consigne: 'Des objets s\'affichent : observez-les bien. Touchez « J\'ai bien regardé » quand vous êtes prêt. Les objets se cachent puis réapparaissent, mais l\'un d\'eux a disparu : touchez-le parmi les propositions. Aux derniers niveaux, deux objets disparaissent.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
       const [nb, manquants, melange] = NIVEAUX[n - 1];
@@ -135,7 +136,7 @@
         const duree = 6000 + 2000 * nbObjets;
         const bouton = JS.UI.boutonJauge('👍 J\'ai bien regardé', duree, () => cacher());
         zoneBas.append(bouton);
-        ctx.message('Observez bien les objets. Prenez votre temps.', 'info');
+        ctx.message('Observez bien les objets.', 'info');
         bouton.focus();
 
         const j = jeton;

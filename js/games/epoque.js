@@ -111,11 +111,11 @@
     categorie: 'auditive',
     icone: '🕰️',
     description: 'Quand vous aviez 20 ans, la Carte Bleue existait-elle déjà ? Le TGV ? Le Minitel ?',
-    consigne: 'Pour chaque question, on vous indique une époque, par exemple « quand vous aviez 20 ans », et un objet, un lieu, un film ou un événement. Répondez « Oui, déjà » s\'il existait déjà à ce moment-là, ou « Pas encore » s\'il est arrivé plus tard. La date exacte s\'affiche ensuite, avec votre âge à ce moment-là. Indiquez votre année de naissance dans les Réglages pour que les questions parlent de votre jeunesse.',
+    consigne: 'Pour chaque question, on vous indique une époque, par exemple « quand vous aviez 20 ans », et un objet, un lieu, un film ou un événement. Répondez « Oui, déjà » s\'il existait déjà à ce moment-là, ou « Pas encore » s\'il est arrivé plus tard. La date exacte s\'affiche ensuite, avec votre âge à ce moment-là. Indiquez votre année de naissance dans les Réglages pour que les questions parlent de votre jeunesse. Dix questions par partie.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
       const [min] = NIVEAUX[n - 1];
-      return PAR_PARTIE + ' questions, dates éloignées d\'au moins ' + pluralAns(min) + ' de l\'époque demandée'
+      return 'dates éloignées d\'au moins ' + pluralAns(min) + ' de l\'époque demandée'
         + (n >= 4 ? ' (et assez proches)' : '');
     },
 

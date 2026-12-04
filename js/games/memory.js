@@ -15,13 +15,17 @@
   const NIVEAUX = [
     [3, 3, 3000],
     [4, 4, 3000],
+    [5, 5, 2500],
     [6, 4, 2500],
-    [8, 4, 2500],
+    [7, 4, 2000],
+    [8, 4, 2000],
+    [9, 6, 2000],
     [10, 5, 2000],
-    [12, 6, 2000],
-    [12, 6, 2000],
-    [15, 6, 2000]
+    [11, 6, 2000],
+    [12, 6, 2000]
   ];
+
+  const themeUnique = niveau => niveau % 2 === 1;
 
   JS.Jeux.register({
     id: 'memory',
@@ -29,20 +33,29 @@
     categorie: 'visuelle',
     icone: '🃏',
     description: 'Retournez les cartes et retrouvez les paires identiques.',
-    consigne: 'Au début, toutes les images sont montrées un moment : touchez « J\'ai bien regardé » quand vous êtes prêt. Ensuite, touchez une carte pour la retourner, puis une deuxième. Si les deux images sont identiques, la paire reste visible. Sinon, les cartes se retournent : essayez de vous souvenir de leur place. Prenez tout votre temps.',
+    consigne: 'Au début, toutes les images sont montrées un moment : touchez « J\'ai bien regardé » quand vous êtes prêt. Ensuite, touchez une carte pour la retourner, puis une deuxième. Si les deux images sont identiques, la paire reste visible. Sinon, les cartes se retournent : essayez de vous souvenir de leur place.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
-      const [paires, , apercu] = NIVEAUX[n - 1];
-      return (paires * 2) + ' cartes' + (apercu ? ', avec un aperçu au début' : '') + (n === 7 ? ', images d\'un même thème' : '');
+      const [paires] = NIVEAUX[n - 1];
+      return (paires * 2) + ' cartes' + (themeUnique(n) ? ', images d\'un même thème' : '');
     },
 
     start(ctx) {
       const [nbPaires, colonnes, apercu] = NIVEAUX[ctx.niveau - 1];
-      // Au niveau 7, toutes les images viennent du même thème (plus difficile à distinguer).
-      const source = ctx.niveau === 7
-        ? JS.UI.choisir(Object.values(THEMES))
-        : JS.UI.melanger(Object.values(THEMES).flat());
-      const images = JS.UI.melanger(source).slice(0, nbPaires);
+      const themes = Object.values(THEMES);
+      let images;
+      if (themeUnique(ctx.niveau)) {
+        const theme = JS.UI.choisir(themes);
+        images = JS.UI.melanger(theme).slice(0, nbPaires);
+      } else {
+        const disponibles = JS.UI.melanger(themes.flat());
+        images = disponibles.slice(0, nbPaires);
+        const premierTheme = themes.find(theme => theme.includes(images[0]));
+        // Même un petit plateau de niveau pair doit mélanger les thèmes.
+        if (images.every(image => premierTheme.includes(image))) {
+          images[images.length - 1] = disponibles.find(image => !premierTheme.includes(image));
+        }
+      }
       const cartes = JS.UI.melanger(images.concat(images)).map((image, i) => ({ image, index: i, trouvee: false }));
 
       let retournees = [];

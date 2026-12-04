@@ -61,18 +61,15 @@ assert(sons.length >= 30, 'au moins une trentaine de sons');
 assert.equal(new Set(sons.map(s => s.id)).size, sons.length, 'identifiants uniques');
 assert.equal(new Set(sons.map(s => s.nom)).size, sons.length, 'libellés uniques');
 const credits = fs.readFileSync('CREDITS-SONS.md', 'utf8');
-const avecExtraitsLocaux = fs.existsSync('audio/sons-mysteres');
 for (const s of sons) {
-  if (avecExtraitsLocaux) {
-    assert(fs.existsSync('audio/sons-mysteres/' + s.id + '.mp3'), 'fichier audio de ' + s.id);
-    assert(fs.statSync('audio/sons-mysteres/' + s.id + '.mp3').size > 2000, 'fichier non vide : ' + s.id);
-  }
+  assert(fs.existsSync('audio/sons-mysteres/' + s.id + '.mp3'), 'fichier audio de ' + s.id);
+  assert(fs.statSync('audio/sons-mysteres/' + s.id + '.mp3').size > 2000, 'fichier non vide : ' + s.id);
   assert(credits.includes('`' + s.id + '.mp3`'), 'source créditée : ' + s.id);
   assert(univers[s.univers], 'univers connu : ' + s.id);
   assert(s.nom && s.emoji && s.phrase, 'libellé, image et phrase : ' + s.id);
   for (const id of (s.proches || []).concat(s.exclus || [])) assert(parId[id], s.id + ' renvoie à un son inconnu : ' + id);
 }
-if (avecExtraitsLocaux) assert.equal(fs.readdirSync('audio/sons-mysteres').filter(f => f.endsWith('.mp3')).length, sons.length, 'aucun fichier audio orphelin');
+assert.equal(fs.readdirSync('audio/sons-mysteres').filter(f => f.endsWith('.mp3')).length, sons.length, 'aucun fichier audio orphelin');
 
 /* ----- Formulations ----- */
 assert.equal(bravo('une machine à écrire'), 'Bravo, c\'est bien une machine à écrire !');

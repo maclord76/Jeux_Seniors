@@ -8,15 +8,28 @@
   'use strict';
   const { el } = JS.UI;
 
-  // [nombre de mots, longueur maximale d'un mot, taille maximale de la grille, lettres données, description]
+  const NOMBRE_MOTS_INITIAL = 4;
+  const TAILLE_INITIALE = 8;
+  const TEXTES_AIDES = {
+    initiale: 'première lettre de chaque mot donnée',
+    une: 'une lettre donnée dans chaque mot',
+    aucune: 'sans lettre donnée'
+  };
+
+  // [longueur minimale, longueur maximale, lettres données, type de mots] par groupe de deux niveaux.
   const NIVEAUX = [
-    [4, 6, 8, 'initiale', '4 mots courts, la première lettre de chaque mot est donnée'],
-    [5, 7, 9, 'initiale', '5 mots, la première lettre de chaque mot est donnée'],
-    [6, 8, 10, 'une', '6 mots, une lettre est donnée dans chaque mot'],
-    [7, 9, 11, 'aucune', '7 mots, sans lettre donnée'],
-    [8, 10, 12, 'aucune', '8 mots, sans lettre donnée'],
-    [10, 10, 13, 'aucune', '10 mots, grande grille, sans lettre donnée']
-  ];
+    [3, 6, 'initiale', 'courts'],
+    [3, 6, 'une', 'courts'],
+    [6, 8, 'initiale', 'moyens'],
+    [6, 8, 'une', 'moyens'],
+    [7, 10, 'aucune', 'longs']
+  ].flatMap(([longueurMin, longueurMax, aide, type], groupe) => [true, false].map((avecTheme, index) => {
+    const offset = 2 * groupe + index;
+    const nombre = NOMBRE_MOTS_INITIAL + offset;
+    const description = nombre + ' mots ' + type + ' (' + longueurMin + ' à ' + longueurMax + ' lettres), ' +
+      (avecTheme ? 'avec thème, ' : 'sans thème, ') + TEXTES_AIDES[aide];
+    return [nombre, longueurMax, TAILLE_INITIALE + offset, aide, description, { longueurMin, avecTheme }];
+  }));
 
   // Ordre alphabétique : plus facile à parcourir des yeux que l'AZERTY pour qui n'a pas l'habitude du clavier.
   const CLAVIER = ['ABCDEFGHIJ', 'KLMNOPQRST', 'UVWXYZ'];
@@ -141,7 +154,7 @@
   }
 
   /** Recadre la grille, numérote les mots, calcule leurs cases et (en mode fléché) leur case définition. */
-  function finaliser(resultat, theme, id, fleches) {
+  function finaliser(resultat, theme, fleches) {
     const { places, bornes } = resultat;
     const lignes = bornes.maxL - bornes.minL + 1;
     const colonnes = bornes.maxC - bornes.minC + 1;
@@ -172,25 +185,28 @@
     const numeros = new Map(debuts.map(([l, c], i) => [cle(l, c), i + 1]));
     mots.forEach(m => { m.numero = numeros.get(cle(m.l, m.c)); });
     mots.sort((a, b) => (a.dir === b.dir ? 0 : a.dir === 'h' ? -1 : 1) || a.numero - b.numero);
-    return { lignes, colonnes, lettres, mots, numeros, definitions, theme: { id, nom: theme.nom, icone: theme.icone } };
+    return { lignes, colonnes, lettres, mots, numeros, definitions, theme };
   }
 
   /**
-   * Génère une grille pour un niveau, sur un thème tiré au hasard (ou imposé).
+   * Génère une grille sur un thème tiré au hasard (ou imposé), ou sur plusieurs thèmes mélangés.
    * niveaux : table des niveaux du jeu ; fleches : true pour les mots fléchés.
    * Renvoie { lignes, colonnes, lettres: [[lettre|null]], mots: [{ mot, definition, court, grille, dir, numero, cases, caseDef }],
    *           numeros: Map, definitions: Map, theme } ou null.
    */
   function genererGrille(niveaux, niveau, idTheme, fleches) {
-    const [nombre, longueurMax, tailleMax] = niveaux[niveau - 1];
-    const themes = idTheme ? [idTheme] : JS.UI.melanger(Object.keys(JS.Donnees.motsCroises));
-    for (const id of themes) {
-      const theme = JS.Donnees.motsCroises[id];
+    const [nombre, longueurMax, tailleMax, , , { longueurMin = 3, avecTheme = true } = {}] = niveaux[niveau - 1];
+    const lexique = JS.Donnees.motsCroises;
+    const groupes = avecTheme
+      ? (idTheme ? [idTheme] : JS.UI.melanger(Object.keys(lexique))).map(id => [id])
+      : [Object.keys(lexique)];
+    for (const groupe of groupes) {
       const vus = new Set();
-      const mots = theme.mots
-        .map(([mot, definition, court]) => ({ mot, definition, court, grille: JS.Donnees.motEnGrille(mot) }))
+      const mots = groupe.flatMap(id => lexique[id].mots.map(([mot, definition, court]) => (
+        { mot, definition, court, grille: JS.Donnees.motEnGrille(mot), idTheme: id }
+      )))
         .filter(m => {
-          if (m.grille.length < 3 || m.grille.length > longueurMax || vus.has(m.grille)) return false;
+          if (m.grille.length < longueurMin || m.grille.length > longueurMax || vus.has(m.grille)) return false;
           vus.add(m.grille);
           return true;
         });
@@ -198,9 +214,14 @@
       let meilleur = null;
       for (let essai = 0; essai < 40; essai++) {
         const r = construire(JS.UI.melanger(mots), nombre, tailleMax, fleches);
+        if (r && !avecTheme && r.places.every(m => m.idTheme === r.places[0].idTheme)) continue;
         if (r && (!meilleur || r.note > meilleur.note)) meilleur = r;
       }
-      if (meilleur) return finaliser(meilleur, theme, id, fleches);
+      if (meilleur) {
+        const id = groupe[0];
+        const theme = avecTheme ? { id, nom: lexique[id].nom, icone: lexique[id].icone } : null;
+        return finaliser(meilleur, theme, fleches);
+      }
     }
     return null;
   }
@@ -392,7 +413,7 @@
         return el('li', null, m.bouton);
       }));
       defs = el('section', { class: 'panneau mc-defs', 'aria-labelledby': 'mc-titre-defs' },
-        el('h2', { id: 'mc-titre-defs' }, el('span', { 'aria-hidden': 'true' }, theme.icone + ' '), 'Thème : ' + theme.nom),
+        el('h2', { id: 'mc-titre-defs' }, theme ? [el('span', { 'aria-hidden': 'true' }, theme.icone + ' '), 'Thème : ' + theme.nom] : 'Définitions'),
         el('h2', null, '➡ Horizontalement'), listeDefs('h'),
         el('h2', null, '⬇ Verticalement'), listeDefs('v'));
     }
@@ -426,7 +447,7 @@
       compteur,
       el('div', { class: 'mc-zone' + (fleches ? ' mf' : '') },
         el('div', { class: 'mc-gauche' },
-          fleches ? el('p', { class: 'mf-theme' }, el('span', { 'aria-hidden': 'true' }, theme.icone + ' '), 'Thème : ' + theme.nom) : null,
+          fleches && theme ? el('p', { class: 'mf-theme' }, el('span', { 'aria-hidden': 'true' }, theme.icone + ' '), 'Thème : ' + theme.nom) : null,
           definition, plateau, clavier),
         defs),
       el('div', { class: 'ligne-boutons centre' }, boutonsAide)
@@ -794,7 +815,7 @@
         reussite,
         score: Math.round(reussite * 100 * ctx.niveau),
         details: JS.UI.pluriel(trouves, 'mot trouvé', 'mots trouvés') + ' sur ' + mots.length +
-          ' (thème : ' + theme.nom + ')' +
+          (theme ? ' (thème : ' + theme.nom + ')' : '') +
           (aides.length ? ', avec ' + aides.join(' et ') : ', sans aide') + '.'
       });
     }
@@ -806,7 +827,7 @@
   }
 
   // Moteur partagé avec les mots fléchés.
-  JS.MotsCroises = { genererGrille, demarrer };
+  JS.MotsCroises = { genererGrille, demarrer, niveaux: NIVEAUX };
 
   JS.Jeux.register({
     id: 'mots-croises',

@@ -79,7 +79,7 @@ Format du fichier :
 ## À savoir
 
 - Les 417 questions du quiz, les 107 proverbes et les 232 repères datés ont été rédigés sans source en ligne : une relecture humaine est conseillée avant diffusion.
-- Les grandes grilles (mots mêlés 14×14, sudoku 9×9) sont confortables sur tablette ou ordinateur, plus serrées sur téléphone.
+- Les grandes grilles (mots mêlés 17×17, sudoku 9×9) sont confortables sur tablette ou ordinateur, plus serrées sur téléphone.
 
 ## Organisation du code
 
@@ -141,13 +141,13 @@ Vérification de la persistance et de la compatibilité des sauvegardes : `node 
 - **La liste de courses** (Mémoire visuelle) : 3 listes par partie, 6 niveaux de 3 à 8 produits à mémoriser. Le joueur choisit quand cacher la liste, compose son panier et peut retirer un produit avant validation.
 - **Remettre dans l’ordre** (Logique et calcul) : 3 activités par partie parmi 8 situations du quotidien, 4 niveaux de 3 à 6 étapes. Sélection par clic ou clavier, annulation du dernier choix et remise à zéro avant validation ; aucun glisser-déposer nécessaire.
 
-Les deux jeux utilisent les étoiles, les niveaux et les sauvegardes habituels. Aucun délai imposé. Les corrections restent affichées jusqu’au passage volontaire à la manche suivante. Vérification : `node tests/quotidien.cjs`.
+Les deux jeux utilisent les étoiles, les niveaux et les sauvegardes habituels. Les corrections restent affichées jusqu’au passage volontaire à la manche suivante. Vérification : `node tests/quotidien.cjs`.
 
 ## Le son mystère
 
 « Le son mystère » est jouable sur GitHub Pages, avec les sons intégrés à la version web. Les 36 extraits préparés sont également disponibles dans le dossier [audio/sons-mysteres](audio/sons-mysteres).
 
-- **Le son mystère** (Écoute et culture) : trois sons familiers par partie, sans chronomètre. Le joueur lance lui-même l'écoute (rien ne démarre seul), puis choisit parmi de grands boutons (image + texte). Après chaque réponse, la bonne réponse et une courte phrase s'affichent. Après une bonne réponse, le jeu passe seul au son suivant au bout de 5 secondes (comme les autres jeux) ; après une erreur, il attend « Continuer ».
+- **Le son mystère** (Écoute et culture) : trois sons familiers par partie. Le joueur lance lui-même l'écoute (rien ne démarre seul), puis choisit parmi de grands boutons (image + texte). Après chaque réponse, la bonne réponse et une courte phrase s'affichent. Après une bonne réponse, le jeu passe seul au son suivant au bout de 5 secondes (comme les autres jeux) ; après une erreur, il attend « Continuer ».
 - Réécouter reste possible sans limite, mais chaque réécoute avant de répondre retire 20 % des points de la manche (une bonne réponse en garde toujours au moins 40 %). Après la réponse, le résultat et l’anecdote remplacent le bouton de réécoute.
 - 6 niveaux : 2 choix très différents, 3 choix bien distincts, 3 puis 4 choix d'un même univers, 4 choix parfois proches, 4 choix aux distinctions plus fines. Les niveaux 1 et 2 n'utilisent que les sons les plus reconnaissables. Le niveau suivant s'ouvre à 80 % de réussite, comme ailleurs : les trois sons reconnus, avec trois réécoutes au plus.
 - 36 extraits MP3 locaux (`audio/sons-mysteres/`, environ 2,6 Mo) répartis en 6 univers : animaux, maison, objets d'autrefois, nature, transports, vie quotidienne. Les données sont dans `js/data/sons-mysteres.js` : libellé, univers, phrase, sons proches, fausses réponses plausibles et paires à ne jamais proposer ensemble (par exemple la pluie et le tonnerre).
@@ -172,10 +172,10 @@ Le nombre de questions affiché est indicatif (6 photos → 4 questions, 9 → 6
 
 ## Mots croisés et mots fléchés
 
-- **Mots croisés** (Jeux de mots) : une grille générée à chaque partie sur l'un des 12 thèmes, à partir de 296 mots ayant chacun une définition simple et une définition courte (`js/data/mots-croises.js`). 6 niveaux, de 4 mots courts avec la première lettre donnée à 10 mots dans une grille de 13 × 13 au plus.
+- **Mots croisés** (Jeux de mots) : 10 niveaux de 4 à 13 mots. Les niveaux impairs choisissent un thème compatible avec la longueur des mots. Les niveaux pairs mélangent les thèmes. Les mots courts ont 3 à 6 lettres, les moyens 6 à 8 et les longs 7 à 10. Les deux premiers groupes de longueur alternent deux niveaux avec la première lettre donnée et deux niveaux avec une lettre donnée dans chaque mot. Les niveaux 9 et 10 commencent avec des cases vides.
 - Saisie avec le clavier affiché sous la grille (lettres dans l'ordre alphabétique, pratique sur tablette) ou avec le clavier de l'ordinateur ; les accents ne comptent pas. Flèches pour se déplacer, touche « ⇄ Sens » ou second toucher d'une case pour passer de l'horizontal au vertical.
 - Un mot juste devient vert sans rien valider. Aides : « 💡 Une lettre » (retire 3 % de réussite par lettre, 40 % au plus) et « 🔎 Vérifier » (barre les lettres fausses pendant quelques secondes, sans pénalité).
-- **Mots fléchés** (Jeux de mots) : mêmes thèmes, mêmes mots, même saisie et mêmes aides, mais les définitions courtes sont écrites dans des cases bleues de la grille, avec une flèche (▶ vers la droite, ▼ vers le bas). Une case peut porter deux définitions. La définition complète n'est pas affichée d'office : c'est un indice, « 📖 Définition détaillée », qui l'affiche en grand au-dessus de la grille pour le mot choisi (et l'y laisse pour ce mot) ; il retire 2 % de réussite. Sur un petit écran, les cases n'affichent plus que la flèche : le bandeau au-dessus de la grille montre alors la définition courte du mot choisi, sans pénalité. 6 niveaux, de 4 à 9 mots, grille de 12 × 12 au plus (cases définition comprises).
+- **Mots fléchés** (Jeux de mots) : même progression de 10 niveaux, avec des grilles qui peuvent être plus grandes pour accueillir les cases de définition. Les définitions courtes apparaissent dans des cases bleues, avec une flèche (▶ vers la droite, ▼ vers le bas). Une case peut porter deux définitions. Le bouton « 📖 Définition détaillée » affiche la définition complète du mot choisi au-dessus de la grille et retire 2 % de réussite. Sur un petit écran, le bandeau affiche la définition courte du mot sélectionné sans pénalité.
 - Les deux jeux partagent le même moteur (`js/games/mots-croises.js`, exposé sous `JS.MotsCroises`) ; `js/games/mots-fleches.js` ne fait que le configurer.
 - Vérification des deux générateurs (taille, croisements, absence de mot parasite, numérotation, cases définition) : `node tests/mots-croises.cjs`.
 

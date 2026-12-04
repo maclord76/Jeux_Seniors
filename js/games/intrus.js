@@ -22,17 +22,18 @@
     ]
   };
 
-  // [taille de la grille, familles de paires utilisées, nombre de manches]
+  // [taille de la grille, familles de paires utilisées]
   const NIVEAUX = [
-    [3, [1], 6],
-    [4, [1], 6],
-    [4, [1, 2], 6],
-    [5, [2], 5],
-    [5, [2, 3], 5],
-    [6, [2, 3], 5],
-    [6, [3], 5],
-    [7, [3], 5]
+    [3, [1]],
+    [4, [1]],
+    [4, [1, 2]],
+    [5, [2]],
+    [5, [2, 3]],
+    [6, [2, 3]],
+    [6, [3]],
+    [7, [3]]
   ];
+  const MANCHES = 5;
 
   // Réussite d'une manche selon le nombre d'essais en trop.
   const POINTS = [1, 0.75, 0.5, 0.35];
@@ -60,18 +61,18 @@
     categorie: 'visuelle',
     icone: '🕵️',
     description: 'Toutes les images se ressemblent… sauf une !',
-    consigne: 'Toutes les images de la grille sont identiques, sauf une qui est légèrement différente : c\'est l\'intrus. Regardez attentivement et touchez-le. Si vous vous trompez, ce n\'est pas grave : continuez à chercher, un indice vous aidera si besoin.',
+    consigne: 'Toutes les images de la grille sont identiques, sauf une qui est légèrement différente : c\'est l\'intrus. Regardez attentivement et touchez-le. Si vous vous trompez, ce n\'est pas grave : continuez à chercher, un indice vous aidera si besoin. ' + MANCHES + ' manches par partie.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => {
-      const [taille, familles, manches] = NIVEAUX[n - 1];
+      const [taille, familles] = NIVEAUX[n - 1];
       const difficulte = Math.max(...familles);
       const textes = { 1: 'images bien différentes', 2: 'images assez proches', 3: 'images très proches' };
-      return 'grille de ' + taille + ' × ' + taille + ', ' + textes[difficulte] + ', ' + manches + ' manches';
+      return 'grille de ' + taille + ' × ' + taille + ', ' + textes[difficulte];
     },
 
     start(ctx) {
       injecterStyle();
-      const [taille, familles, nbManches] = NIVEAUX[ctx.niveau - 1];
+      const [taille, familles] = NIVEAUX[ctx.niveau - 1];
       const paires = JS.UI.melanger(familles.flatMap(f => PAIRES[f]));
       const tailleEmoji = { 3: '2.6rem', 4: '2.3rem', 5: '2rem', 6: '1.75rem', 7: '1.5rem' }[taille];
 
@@ -99,7 +100,7 @@
         manche++;
         erreurs = 0;
         bloque = false;
-        compteur.textContent = 'Manche ' + manche + ' sur ' + nbManches;
+        compteur.textContent = 'Manche ' + manche + ' sur ' + MANCHES;
 
         // Une paire différente à chaque manche ; on inverse parfois les rôles.
         let [habituel, intrus] = paires[(manche - 1) % paires.length];
@@ -137,7 +138,7 @@
           if (erreurs === 0) premierCoup++;
           ctx.audio.succes();
           ctx.message(erreurs === 0 ? 'Bravo, du premier coup !' : 'Bravo, vous l\'avez trouvé !', 'succes');
-          ctx.plusTard(() => (manche >= nbManches ? finir() : nouvelleManche()), 1500);
+          ctx.plusTard(() => (manche >= MANCHES ? finir() : nouvelleManche()), 1500);
           return;
         }
 
@@ -154,16 +155,16 @@
         } else if (erreurs > SEUIL_INDICE) {
           ctx.message('Pas tout à fait. Regardez bien la ligne encadrée en pointillés.', 'info');
         } else {
-          ctx.message('Ce n\'est pas celle-ci. Regardez encore, prenez votre temps.', 'info');
+          ctx.message('Ce n\'est pas celle-ci. Regardez encore.', 'info');
         }
       }
 
       function finir() {
-        const reussite = points / nbManches;
+        const reussite = points / MANCHES;
         ctx.terminer({
           reussite,
           score: Math.round(reussite * 100 * ctx.niveau),
-          details: 'Intrus trouvés : ' + nbManches + ' sur ' + nbManches + ', dont ' + premierCoup + ' du premier coup.'
+          details: 'Intrus trouvés : ' + MANCHES + ' sur ' + MANCHES + ', dont ' + premierCoup + ' du premier coup.'
         });
       }
 

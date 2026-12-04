@@ -24,6 +24,8 @@ const { JS } = context;
 
 /* Données */
 let nbDefs = 0;
+const themeParDefinition = new Map();
+const cleDefinition = (mot, definition, court) => JSON.stringify([mot, definition, court]);
 for (const [id, theme] of Object.entries(JS.Donnees.motsCroises)) {
   const vus = new Set();
   for (const [mot, def, court] of theme.mots) {
@@ -36,29 +38,52 @@ for (const [id, theme] of Object.entries(JS.Donnees.motsCroises)) {
       assert(!JS.Donnees.motEnGrille(texte).includes(g), id + ' : la définition de ' + mot + ' contient le mot');
     }
     vus.add(g);
+    const cle = cleDefinition(mot, def, court);
+    if (!themeParDefinition.has(cle)) themeParDefinition.set(cle, id);
     nbDefs++;
   }
 }
 
 /* Grilles */
 const bilan = [];
+const progression = [
+  [3, 6, 'initiale'], [3, 6, 'une'], [6, 8, 'initiale'], [6, 8, 'une'], [7, 10, 'aucune']
+];
 for (const [idJeu, fleches] of [['mots-croises', false], ['mots-fleches', true]]) {
   const jeu = games[idJeu];
   assert(jeu, idJeu + ' enregistré');
+  assert.equal(jeu.niveauxMax, 10);
   let total = 0;
   for (let n = 1; n <= jeu.niveauxMax; n++) {
-    const [nombre, longueurMax, tailleMax] = jeu.NIVEAUX[n - 1];
-    for (const idTheme of [null, ...Object.keys(JS.Donnees.motsCroises)]) {
+    const [nombre, longueurMax, tailleMax, aide, , { longueurMin = 3, avecTheme = true } = {}] = jeu.NIVEAUX[n - 1];
+    assert.equal(nombre, n + 3);
+    assert.equal(avecTheme, n % 2 === 1);
+    assert.deepEqual([longueurMin, longueurMax, aide], progression[Math.floor((n - 1) / 2)]);
+    const themesEligibles = avecTheme ? Object.entries(JS.Donnees.motsCroises).filter(([, theme]) => {
+      const mots = theme.mots.map(([mot]) => JS.Donnees.motEnGrille(mot));
+      return mots.filter(mot => mot.length >= longueurMin && mot.length <= longueurMax).length >= nombre;
+    }).map(([id]) => id) : [];
+    for (const idTheme of [null, ...themesEligibles]) {
       for (let e = 0; e < (idTheme ? 4 : 60); e++) {
         const p = jeu.genererGrille(n, idTheme);
         assert(p, idJeu + ' : grille niveau ' + n + ' thème ' + idTheme);
         total++;
         assert.equal(p.mots.length, nombre);
         assert(p.lignes <= tailleMax && p.colonnes <= tailleMax, 'taille');
+        if (avecTheme) {
+          assert(themesEligibles.includes(p.theme.id), 'thème éligible');
+          if (idTheme) assert.equal(p.theme.id, idTheme, 'thème imposé');
+          const definitions = new Set(JS.Donnees.motsCroises[p.theme.id].mots.map(m => cleDefinition(...m)));
+          assert(p.mots.every(m => definitions.has(cleDefinition(m.mot, m.definition, m.court))), 'mots du thème');
+        } else {
+          assert.equal(p.theme, null, 'aucun thème affiché');
+          const sources = new Set(p.mots.map(m => themeParDefinition.get(cleDefinition(m.mot, m.definition, m.court))));
+          assert(!sources.has(undefined) && sources.size > 1, 'mots de plusieurs thèmes');
+        }
         const L = (l, c) => (l >= 0 && l < p.lignes && c >= 0 && c < p.colonnes ? p.lettres[l][c] : null);
         // Lettres cohérentes et mots dans les bornes
         for (const m of p.mots) {
-          assert(m.grille.length <= longueurMax);
+          assert(m.grille.length >= longueurMin && m.grille.length <= longueurMax);
           assert.equal(m.cases.length, m.grille.length);
           m.cases.forEach(([l, c], i) => assert.equal(p.lettres[l][c], m.grille[i]));
         }

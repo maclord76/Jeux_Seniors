@@ -129,7 +129,7 @@
 
       if (!profils.length) {
         racine.append(el('p', null,
-          'Ce site propose des jeux pour entretenir la mémoire, à votre rythme et sans chronomètre. ',
+          'Ce site propose des jeux pour entretenir la mémoire. ',
           'Commencez par indiquer votre prénom : vos progrès seront enregistrés sur cet appareil.'));
       }
 

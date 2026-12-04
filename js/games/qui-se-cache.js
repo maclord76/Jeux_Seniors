@@ -1,5 +1,5 @@
 /* Qui se cache ? : jeu de déduction. Le joueur interroge l'ordinateur (oui / non) pour retrouver une
- * personnalité cachée parmi des portraits. Trois enquêtes par partie, aucune limite de temps.
+ * personnalité cachée parmi des portraits. Trois enquêtes par partie.
  *
  * Organisation :
  * - fonctions pures (données, signatures, plateaux, questions utiles, conseil, barème) ;
@@ -543,9 +543,9 @@
     categorie: 'auditive',
     icone: '🔎',
     description: 'Posez des questions et retrouvez la personnalité cachée parmi les portraits.',
-    consigne: 'Une personnalité du cinéma, de la chanson ou du sport se cache parmi les portraits. Pour la retrouver, choisissez des questions : l’ordinateur répond par oui ou par non. Les portraits qui ne correspondent pas à la réponse sont écartés, automatiquement aux premiers niveaux, puis par vous-même. Quand vous pensez avoir trouvé, appuyez sur « J’ai trouvé », choisissez le portrait et confirmez. Lorsqu’il ne reste qu’un portrait après les éliminations, la réussite est automatique et la suite arrive après cinq secondes. Le nombre de questions affiché est un repère. Vous pouvez poser les questions nécessaires sans malus de dépassement. Cherchez à séparer les portraits en deux groupes aussi équilibrés que possible. Les questions moins efficaces et les propositions anticipées coûtent davantage de points aux niveaux supérieurs. Chaque utilisation de « Aidez-moi » retire 10 points et chaque erreur retire 20 points. Il faut une moyenne d’au moins 80 % pour accéder au niveau suivant. Les fiches et la lecture des réponses restent gratuites. Trois enquêtes par partie, sans limite de temps.',
+    consigne: 'Une personnalité du cinéma, de la chanson ou du sport se cache parmi les portraits. Pour la retrouver, choisissez des questions : l’ordinateur répond par oui ou par non. Les portraits qui ne correspondent pas à la réponse sont écartés, automatiquement aux premiers niveaux, puis par vous-même. Quand vous pensez avoir trouvé, appuyez sur « J’ai trouvé », choisissez le portrait et confirmez. Lorsqu’il ne reste qu’un portrait après les éliminations, la réussite est automatique et la suite arrive après cinq secondes. Le nombre de questions affiché est un repère. Vous pouvez poser les questions nécessaires sans malus de dépassement. Cherchez à séparer les portraits en deux groupes aussi équilibrés que possible. Les questions moins efficaces et les propositions anticipées coûtent davantage de points aux niveaux supérieurs. Chaque utilisation de « Aidez-moi » retire 10 points et chaque erreur retire 20 points. Il faut une moyenne d’au moins 80 % pour accéder au niveau suivant. Les fiches et la lecture des réponses restent gratuites. Trois enquêtes par partie.',
     niveauxMax: NIVEAUX.length,
-    descriptionNiveau: n => ENQUETES + ' enquêtes, ' + NIVEAUX[n - 1].texte + '.',
+    descriptionNiveau: n => NIVEAUX[n - 1].texte + '.',
     logique: {
       NIVEAUX, PHASES, ENQUETES, PAR_PAGE,
       melanger, validerDonnees, questionsDuNiveau, signature, plateauValide, construirePlateau, choisirSecret,

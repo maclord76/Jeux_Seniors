@@ -38,23 +38,27 @@
       let niveau = Math.min(niveauPropose || etat.niveauCourant || 1, etat.niveauDebloque, jeu.niveauxMax);
 
       const description = el('p', { class: 'texte-doux', 'aria-live': 'polite' });
+      const commencer = el('button', { class: 'btn btn-primaire btn-grand', onclick: () => lancer(niveau) }, '▶ Commencer');
       const boutonsNiveaux = [];
       const majNiveau = n => {
         niveau = n;
+        const verrouille = n > etat.niveauDebloque;
+        const detail = jeu.descriptionNiveau?.(n);
         boutonsNiveaux.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === n)));
-        description.textContent = jeu.descriptionNiveau ? 'Niveau ' + n + ' : ' + jeu.descriptionNiveau(n) : '';
+        description.textContent = 'Niveau ' + n + (detail ? ' : ' + detail : '') + (verrouille ? ' (verrouillé)' : '');
+        commencer.disabled = verrouille;
       };
 
       for (let n = 1; n <= jeu.niveauxMax; n++) {
         const verrouille = n > etat.niveauDebloque;
         const b = el('button', {
-          class: 'btn',
-          disabled: verrouille,
+          class: verrouille ? 'btn niveau-verrouille' : 'btn',
           'aria-pressed': 'false',
           'aria-label': 'Niveau ' + n + (verrouille ? ', pas encore débloqué' : ''),
           onclick: () => majNiveau(n)
         },
-        el('span', null, verrouille ? '🔒' : String(n)),
+        el('span', null, String(n)),
+        verrouille ? el('span', { 'aria-hidden': 'true' }, '🔒') : null,
         !verrouille && etat.etoiles[n] ? JS.UI.etoiles(etat.etoiles[n]) : null);
         boutonsNiveaux.push(b);
       }
@@ -75,9 +79,7 @@
             jeu.seuilDeblocage === 1
               ? 'Le niveau suivant se débloque lorsque vous avez atteint tout l’objectif de la partie.'
               : 'Les niveaux suivants se débloquent quand vous réussissez au moins 80 % d\'une partie.'),
-          el('div', { class: 'ligne-boutons' },
-            el('button', { class: 'btn btn-primaire btn-grand', onclick: () => lancer(niveau) }, '▶ Commencer')
-          )
+          el('div', { class: 'ligne-boutons' }, commencer)
         )
       );
       majNiveau(niveau);
@@ -87,6 +89,7 @@
     /* ---------- Partie ---------- */
 
     function lancer(niveau) {
+      if (niveau < 1 || niveau > Math.min(etat.niveauDebloque, jeu.niveauxMax)) return;
       arreterPartie();
       JS.Audio.taire();
       racine.innerHTML = '';
@@ -121,7 +124,7 @@
       const panneauPause = el('section', { class: 'panneau panneau-pause', hidden: true, 'aria-labelledby': 'titre-pause' },
         el('div', { class: 'grand-icone', 'aria-hidden': 'true' }, '⏸️'),
         el('h2', { id: 'titre-pause' }, 'Partie en pause'),
-        el('p', { class: 'texte-doux' }, 'Prenez votre temps. Le chronomètre est arrêté.'),
+        el('p', { class: 'texte-doux' }, 'Le chronomètre est arrêté.'),
         el('div', { class: 'ligne-boutons centre' }, boutonReprendre)
       );
 

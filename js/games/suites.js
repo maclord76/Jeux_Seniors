@@ -367,7 +367,7 @@
     categorie: 'logique',
     icone: '🔗',
     description: 'Trouvez l\'élément qui continue une suite de nombres ou de symboles.',
-    consigne: 'Observez la suite de nombres ou de symboles, puis touchez la réponse qui vient à la place du point d\'interrogation. Après chaque réponse, une phrase explique la règle. Le bouton « Indice » donne un conseil et écarte une mauvaise réponse. Huit questions, sans limite de temps.',
+    consigne: 'Observez la suite de nombres ou de symboles, puis touchez la réponse qui vient à la place du point d\'interrogation. Après chaque réponse, une phrase explique la règle. Le bouton « Indice » donne un conseil et écarte une mauvaise réponse. Huit questions.',
     niveauxMax: NIVEAUX.length,
     descriptionNiveau: n => DESCRIPTIONS[n - 1],
     logique: { genererPartie, FABRIQUES, NIVEAUX, NB_QUESTIONS },

@@ -22,15 +22,15 @@
     const max = Math.max(profil.reglages.objectifJour, ...valeurs);
 
     const L = 640, H = 280, G = 36, B = 56, Hh = 24;
-    const larg = (L - G) / jours.length;
+    const bordDroit = L - 64; // Espace réservé au libellé de l'objectif.
+    const larg = (bordDroit - G) / jours.length;
     const hauteurUtile = H - B - Hh;
     const s = svg('svg', { viewBox: '0 0 ' + L + ' ' + H, class: 'graphique', role: 'img',
       'aria-label': 'Parties jouées par jour sur deux semaines : ' + valeurs.reduce((a, b) => a + b, 0) + ' au total.' });
 
     const yObjectif = Hh + hauteurUtile * (1 - profil.reglages.objectifJour / max);
-    s.append(svg('line', { x1: G, x2: L, y1: yObjectif, y2: yObjectif, class: 'grille' }));
-    s.append(svg('text', { x: L - 4, y: yObjectif - 6, 'text-anchor': 'end', 'font-size': 15 }, 'objectif'));
-    s.append(svg('line', { x1: G, x2: L, y1: H - B, y2: H - B, class: 'axe' }));
+    s.append(svg('line', { x1: G, x2: bordDroit, y1: yObjectif, y2: yObjectif, class: 'grille' }));
+    s.append(svg('line', { x1: G, x2: bordDroit, y1: H - B, y2: H - B, class: 'axe' }));
 
     jours.forEach((jour, i) => {
       const [a, m, d] = jour.split('-').map(Number);
@@ -44,6 +44,7 @@
       s.append(svg('text', { x: x + larg * 0.35, y: H - B + 22, 'text-anchor': 'middle', 'font-size': 15 }, JOURS[date.getDay()]));
       s.append(svg('text', { x: x + larg * 0.35, y: H - B + 42, 'text-anchor': 'middle', 'font-size': 15 }, d));
     });
+    s.append(svg('text', { x: bordDroit + 6, y: yObjectif, 'dominant-baseline': 'middle', 'font-size': 15 }, 'objectif'));
     return s;
   }
 
@@ -76,6 +77,59 @@
     s.append(svg('text', { x: G, y: H - 10, 'font-size': 15 }, 'plus ancienne'));
     s.append(svg('text', { x: L - D, y: H - 10, 'text-anchor': 'end', 'font-size': 15 }, 'plus récente'));
     return s;
+  }
+
+  function tableauJeux(profil, jeux) {
+    const ordreAlphabetique = new Intl.Collator('fr');
+    const colonnes = [
+      ['Jeu', (a, b) => ordreAlphabetique.compare(a.nom, b.nom)],
+      ['Niveau', (a, b) => a.progression - b.progression],
+      ['Parties', (a, b) => a.parties - b.parties],
+      ['Étoiles', (a, b) => a.etoiles - b.etoiles],
+      ['Temps', (a, b) => a.temps - b.temps]
+    ];
+    const lignes = jeux.map(jeu => {
+      const { niveauDebloque: niveau, parties, tempsTotal: temps } = profil.jeux[jeu.id];
+      const etoiles = JS.Progres.meilleuresEtoiles(profil, jeu.id);
+      const element = el('tr', null,
+        el('th', { scope: 'row' }, el('a', { href: '#/jeu/' + jeu.id }, jeu.icone + ' ' + jeu.nom)),
+        el('td', null, niveau + ' / ' + jeu.niveauxMax),
+        el('td', null, parties),
+        el('td', null, JS.UI.etoiles(etoiles)),
+        el('td', null, JS.UI.formatDuree(temps)));
+      return { nom: jeu.nom, progression: niveau / jeu.niveauxMax, parties, etoiles, temps, element };
+    });
+    const corps = el('tbody', null, lignes.map(ligne => ligne.element));
+    let colonneTriee = -1;
+    let sens = 1;
+    const entetes = colonnes.map(([libelle], index) => {
+      const indicateur = el('span', { 'aria-hidden': 'true' }, '↕');
+      const cellule = el('th', { scope: 'col' }, el('button', {
+        type: 'button', class: 'tableau-tri', 'aria-label': 'Trier par ' + libelle.toLocaleLowerCase('fr'),
+        onclick: () => trier(index)
+      }, libelle, indicateur));
+      return { cellule, indicateur };
+    });
+
+    function trier(index) {
+      sens = colonneTriee === index ? -sens : 1;
+      colonneTriee = index;
+      const comparer = colonnes[index][1];
+      const triees = [...lignes].sort((a, b) => sens * comparer(a, b));
+      corps.replaceChildren(...triees.map(ligne => ligne.element));
+      entetes.forEach(({ cellule, indicateur }, i) => {
+        if (i === colonneTriee) {
+          cellule.setAttribute('aria-sort', sens === 1 ? 'ascending' : 'descending');
+          indicateur.textContent = sens === 1 ? '↑' : '↓';
+        } else {
+          cellule.removeAttribute('aria-sort');
+          indicateur.textContent = '↕';
+        }
+      });
+    }
+
+    return el('table', { class: 'tableau-jeux' },
+      el('thead', null, el('tr', null, entetes.map(entete => entete.cellule))), corps);
   }
 
   JS.UI.ecran('progres', function (racine) {
@@ -117,21 +171,7 @@
           zoneCourbe),
         el('section', { class: 'panneau', 'aria-labelledby': 'titre-tableau' },
           el('h2', { id: 'titre-tableau' }, 'Jeu par jeu'),
-          el('div', { class: 'defilement-horizontal' },
-            el('table', { class: 'tableau-jeux' },
-              el('thead', null, el('tr', null,
-                el('th', { scope: 'col' }, 'Jeu'), el('th', { scope: 'col' }, 'Niveau'),
-                el('th', { scope: 'col' }, 'Parties'), el('th', { scope: 'col' }, 'Étoiles'), el('th', { scope: 'col' }, 'Temps'))),
-              el('tbody', null, joues.map(j => {
-                const e = profil.jeux[j.id];
-                return el('tr', null,
-                  el('th', { scope: 'row' }, el('a', { href: '#/jeu/' + j.id }, j.icone + ' ' + j.nom)),
-                  el('td', null, e.niveauDebloque + ' / ' + j.niveauxMax),
-                  el('td', null, e.parties),
-                  el('td', null, JS.UI.etoiles(JS.Progres.meilleuresEtoiles(profil, j.id))),
-                  el('td', null, JS.UI.formatDuree(e.tempsTotal)));
-              }))
-            ))
+          el('div', { class: 'defilement-horizontal' }, tableauJeux(profil, joues))
         )
       );
     } else {

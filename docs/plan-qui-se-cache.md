@@ -1,6 +1,6 @@
 # Plan de réalisation — « Qui se cache ? »
 
-Date : 10 novembre 2026. Projet : `Jeux_Seniors`.
+Date : 10 novembre 2026. Projet : `C:\Codex\Jeux_Seniors`.
 
 ## 1. Mission de l’agent
 
@@ -259,4 +259,4 @@ Contrôler les références des scripts et portraits dans `dist`, puis ouvrir so
 
 La réalisation est terminée lorsque le jeu est accessible depuis l’accueil, que les quatre niveaux et les trois enquêtes fonctionnent, que tous les plateaux sont distinguables, que les aides ne bloquent jamais la partie et que les résultats rejoignent le suivi habituel.
 
-Livrer les fichiers source, la banque de portraits et ses références, les tests, la documentation et `dist` régénéré. Dans le compte rendu, citer les fichiers principaux, résumer les contrôles réellement exécutés et signaler les limites restantes, notamment sur les portraits ou la disponibilité des voix.
+Livrer les fichiers source, la banque de portraits et ses références, les tests, la documentation et `dist` régénéré. Dans le compte rendu, citer les fichiers principaux, résumer les contrôles réellement exécutés et signaler les limites restantes, notamment sur les portraits ou la disponibilité des voix. Aucune publication sur un hébergeur n’est demandée.
